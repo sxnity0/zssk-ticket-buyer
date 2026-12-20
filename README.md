@@ -1,16 +1,24 @@
-# zssk-ticket-buyer
+# ZSSK Ticket Buyer
 
-Lokálna webová aplikácia pre Termux na Androide. Nakupuje cestovné lístky ZSSK za 0 € pre cestujúceho s platným nárokom na 100 % zľavu.
+Nakúp si **lístky za 0 € na viac dní naraz** priamo z telefónu. Aplikácia beží v Termuxe na Androide. V prehliadači nastavíš trasu, odchody a dátumy, potom jedným potvrdením spustíš nákup. ZSSK ti vystavené lístky pošle e-mailom.
 
-Vyberieš trasu, dni v kalendári a časy odchodov. Aplikácia prejde nákup na ZSSK, skontroluje spoj a nulovú cenu, potvrdí obchodné podmienky a vystaví lístok. Doklady posiela ZSSK na zadaný e-mail. Pri nejasnom výsledku sa beh zastaví na overenie.
+[Inštalácia](#inštalácia) · [Prvá cesta](#prvá-cesta) · [Test a nákup](#test-a-nákup) · [Prerušený nákup](#prerušený-nákup) · [Aktualizácia](#aktualizácia) · [Riešenie problémov](#riešenie-problémov)
+
+## Pre koho je aplikácia
+
+- **Jeden žiak alebo študent** s platným nárokom na 100 % zľavu ZSSK. Formulár podporuje vekové kategórie 16 – 17 a 18 – 25 rokov.
+- **Priamy spoj v jednom smere** s presným časom odchodu. Na každý deň v týždni si môžeš nastaviť jeden čas.
+- **Iba lístky za 0 € v druhej triede.** Ak sa spoj nedá jednoznačne určiť, ponuka je vypredaná alebo cena nesedí, aplikácia sa zastaví. Iný odchod nevyberie.
+
+Ide o neoficiálny projekt. Aplikácia ovláda [predajný web ZSSK](https://predaj.zssk.sk/search) cez prehliadač Chromium. Zmeny na webe môžu ovplyvniť jej fungovanie.
 
 ## Inštalácia
 
-Potrebuješ Termux, internet a miesto na Debian a Chromium. Inštalátor vytvorí kontajner `zssk-mobile`. Prvá inštalácia sťahuje aj prehliadač, takže môže trvať niekoľko minút.
-
-V Termuxe:
+Na telefóne potrebuješ [Termux](https://termux.dev/), internet a voľné miesto na Debian a Chromium. V Termuxe spusti tieto príkazy. Prvá inštalácia môže trvať niekoľko minút.
 
 ```bash
+cd ~
+pkg update -y
 pkg install -y git
 git clone https://github.com/sxnity0/zssk-ticket-buyer.git
 cd zssk-ticket-buyer
@@ -18,37 +26,62 @@ bash setup.sh
 zssk
 ```
 
-Stránka sa otvorí automaticky a prihlási ťa. Pri ďalšom použití stačí:
+Príkaz `zssk` otvorí stránku v prehliadači a automaticky ťa prihlási. Pri ďalšom spustení už stačí zadať `zssk` z ľubovoľného priečinka v Termuxe.
 
-```bash
-zssk
-```
+**Termux nechaj počas nákupu bežať.** Tlačidlom **Zastaviť** ukončíš aktuálny test alebo nákup. Celú službu ukončíš v Termuxe cez `Ctrl+C`.
 
-Termux nechaj bežať počas nákupu. `Ctrl+C` ukončí službu. Ak sa stránka neotvorí, otvor `http://127.0.0.1:8765` a použi aktuálny PIN vypísaný v Termuxe.
+## Prvá cesta
 
-## Použitie
+1. **Údaje cestujúceho** — vyplň meno, priezvisko, e-mail, vekovú kategóriu a číslo zľavy ZSSK. Môže sa líšiť od čísla ISIC. Stlač **Uložiť údaje**.
+2. **Odkiaľ** a **Kam** — vyber stanice a stlač **Uložiť trasu**. Ak stanica v zozname chýba, napíš jej presný názov podľa ZSSK.
+3. **Upraviť dni a časy** — zapni dni, keď cestuješ, nastav odchody podľa cestovného poriadku a stlač **Uložiť rozpis**.
+4. **Vyber dni nákupu** — v kalendári ťukni na prvý a posledný deň. Oba sa počítajú. Vybrať môžeš najviac rok. Ak chceš jediný deň, ťukni naň dvakrát.
 
-1. V časti **Údaje cestujúceho** ulož meno, priezvisko, e-mail, číslo zľavy ZSSK a vekovú kategóriu. Číslo ISIC nemusí byť číslom zľavy ZSSK.
-2. V hornom paneli vyber **Odkiaľ** a **Kam**, potom ulož trasu. Zoznam obsahuje základné návrhy; inú stanicu môžeš napísať presným názvom.
-3. Cez **Upraviť dni a časy** zapni dni, keď cestuješ, a nastav každému jeden čas odchodu. Predvolené sú Po–St 14:35 a Št–Pi 13:35. Víkendy sú vypnuté, ale môžeš ich zapnúť.
-4. V kalendári klikni na prvý a posledný deň rozsahu. Oba krajné dni sú zahrnuté. Prázdniny alebo jednotlivé voľné dni môžeš pridať do vynechaných dátumov.
-5. Spusti **Test bez nákupu** alebo **Kúpiť vybraný rozsah**.
+### Príklad týždňa s jedným voľným dňom
 
-**Test bez nákupu** nájde jeden vhodný deň od dátumu o týždeň neskôr. Prejde až po finálny súhrn a skontroluje trasu, dátum, čas a cenu. Na záverečnú platbu neklikne. Súhrn ostane otvorený cez **Zobraziť ZSSK**; test ukončíš tlačidlom **Zastaviť**.
+Pri predvolenej trase **Poprad-Tatry → Liptovský Mikuláš** vyber v kalendári celý budúci týždeň. Do poľa **Vynechať dátumy** zadaj dátum stredy vo formáte `RRRR-MM-DD` a stlač **Uložiť údaje**. Pri predvolenom rozpise a prázdnej histórii uvidíš štyri čakajúce cesty.
 
-**Kúpiť vybraný rozsah** vystavuje skutočné lístky. Kupuje iba priamy spoj s presným nastaveným odchodom a cenou 0 €. Ak taký spoj nenájde, údaje neprejdú overením alebo je ponuka vypredaná, beh zastaví. Iný čas ani platený lístok nevyberá.
+| Deň | Plánovaný odchod |
+| --- | --- |
+| Pondelok, utorok | 14:35 |
+| Streda | Vynechaný dátum |
+| Štvrtok, piatok | 13:35 |
+| Sobota, nedeľa | Vypnuté v rozpise |
 
-Potvrdené lístky na rovnakú trasu, dátum a čas preskočí. Lístky kúpené mimo aplikácie nepozná. Po prerušení skontroluj e-mail alebo potvrdenie ZSSK a vyrieš záznam v časti **Overenie** pred ďalším nákupom.
+Ak vynechávaš viac dní, oddeľ ich čiarkou, napríklad `2027-01-13, 2027-01-15`.
 
-## Vzhľad
+## Test a nákup
 
-Farebný kruh vľavo hore otvorí paletu. Predvolená farba je tmavomodrá `#000f5c`. Môžeš vybrať pripravený odtieň alebo vlastnú farbu. Výber sa uloží v prehliadači a používa sa aj na prihlasovacej stránke.
+> [!IMPORTANT]
+> Oba režimy odosielajú údaje cestujúceho na web ZSSK a automaticky potvrdzujú obchodné podmienky. **Test bez nákupu** sa zastaví pred posledným kliknutím na platbu. **Kúpiť vybraný rozsah** vystaví skutočné lístky.
 
-Indikátor vpravo sleduje dostupnosť lokálnej služby. Pri strate spojenia ukáže **Odpojené**; nesleduje samostatne stav aplikácie Android.
+### Test bez nákupu
+
+1. Skontroluj dátum a čas pri tlačidle **Test bez nákupu**. Test prehľadá 31 kalendárnych dní od dátumu **dnes + 7 dní**. Vyberie prvý odchod podľa rozpisu, ktorý si nevynechal a ktorý ešte nemáš v histórii. Môže byť aj mimo rozsahu v kalendári.
+2. Spusti test. Aplikácia v súhrne overí stanice, dátum, čas odchodu, údaje cestujúceho a nulovú cenu.
+3. Keď sa zobrazí **Test prešiel**, otvor **Zobraziť ZSSK** a pozri si súhrn. Potom stlač **Zastaviť**, aby sa sprístupnil nákup.
+
+### Kúpiť vybraný rozsah
+
+Pred potvrdením skontroluj trasu, dátumy a počet čakajúcich lístkov. Aplikácia postupne spracuje budúce odchody a pri každom počká na potvrdenie vystavenia od ZSSK.
+
+**História rozlišuje trasu, dátum a čas odchodu.** Potvrdené cesty preskočí. Lístky kúpené inde nepozná, preto ich dátumy vopred pridaj do poľa **Vynechať dátumy**.
+
+## Prerušený nákup
+
+Ak sa nákup zastaví, cez **Zobraziť ZSSK** skontroluj posledný krok a stlač **Zastaviť**. Pri stave **Overiť** najprv skontroluj e-mail aj objednávky ZSSK. V časti **Dokonči overenie** vyber výsledok pre danú cestu.
+
+| Čo si zistil | Ako pokračovať |
+| --- | --- |
+| ZSSK potvrdila vystavenie lístka | Vyber **Lístok už mám**. Číslo objednávky je nepovinné. |
+| Overil si, že lístok nebol vystavený | Vyber **Overil som: lístok nemám**. Cesta sa znova zaradí medzi čakajúce. |
+| Výsledok stále nie je jasný | Nechaj záznam otvorený, aby si neriskoval duplicitný nákup. |
+
+Kým zostáva aspoň jeden nevyriešený záznam, aplikácia zablokuje ďalší test aj nákup.
 
 ## Aktualizácia
 
-Najprv dokonči alebo zastav aktuálny nákup. Potom:
+Po dokončení nákupu spusti v ďalšom okne Termuxu tieto príkazy.
 
 ```bash
 cd ~/zssk-ticket-buyer
@@ -57,37 +90,50 @@ bash setup.sh
 zssk restart
 ```
 
-Prechod zo starého ZIP balíka zachová konfiguráciu a históriu, ak už máš kontajner `zssk-mobile`. `setup.sh` nastaví príkaz `zssk` na tento nový priečinok.
+Pri prechode zo staršej ZIP verzie použi postup z [inštalácie](#inštalácia). Ak už máš kontajner `zssk-mobile`, konfigurácia aj história v ňom zostanú. Skript `setup.sh` nasmeruje príkaz `zssk` na nový priečinok.
 
-## Keď niečo nefunguje
+## Riešenie problémov
 
-- **Stránka žiada PIN:** spusti `zssk`; otvorí sa s automatickým prihlásením.
-- **Služba už beží alebo je obsadený port:** použi `zssk restart`. Ak stará služba zostane bežať, ukonči ju cez `Ctrl+C` v jej okne Termuxu.
-- **Nákup sa zastavil:** pozri dôvod na stránke a otvor **Zobraziť ZSSK**. Po neistom výsledku najprv over, či lístok už nebol vystavený.
-- **Neotvorí sa prehliadač ZSSK:** v druhom okne Termuxu vypíš log:
+| Problém | Postup |
+| --- | --- |
+| Stránka sa neotvorila alebo žiada PIN | V ďalšom okne Termuxu zadaj `zssk`. Prípadne otvor [127.0.0.1:8765](http://127.0.0.1:8765) a zadaj aktuálny PIN z Termuxu. |
+| Vpravo hore svieti **Odpojené** | Skontroluj, či služba v Termuxe beží. Indikátor sleduje spojenie prehliadača s lokálnou službou. |
+| Port je obsadený | Po skončení nákupu zadaj `zssk restart`. Ak stará služba stále beží, ukonči ju cez `Ctrl+C` v pôvodnom okne. |
+| Aplikácia nenašla spoj | Porovnaj presné názvy staníc a čas odchodu s cestovným poriadkom ZSSK. Skontroluj, či ide o priamy spoj. |
+
+Ak sa po stlačení **Zobraziť ZSSK** neukáže prehliadač, v ďalšom okne Termuxu vypíš posledných 60 riadkov záznamu.
 
 ```bash
 proot-distro login zssk-mobile --no-sysvipc -- \
   tail -n 60 /root/.local/share/zssk-helper/display.log
 ```
 
-## Súbory a údaje
+## Súkromie a nastavenia
 
-`mobile.py` poskytuje lokálnu stránku, `zssk.py` vykonáva nákup cez Playwright. `templates/` obsahuje rozhranie, `static/` spoločnú farebnú tému. `setup.sh` nainštaluje závislosti a príkaz `zssk`; `start.sh` spúšťa službu.
+Ovládacia stránka počúva na `127.0.0.1`. Aplikácia ukladá údaje do priečinka `/root/.local/share/zssk-helper/` v kontajneri `zssk-mobile`.
 
-Konfigurácia a história sú v kontajneri v `/root/.local/share/zssk-helper/`. Osobné údaje zadávaš až v aplikácii. Projekt ich neobsahuje. Pri nákupe sa odošlú ZSSK. Do GitHuba nepridávaj konfiguráciu, históriu, PIN ani logy.
+- `config.json` obsahuje osobné údaje, trasu, rozpis a vynechané dátumy.
+- `history.json` obsahuje záznamy o nákupoch vrátane ciest, ktoré čakajú na overenie.
 
-Aplikácia počúva iba na `127.0.0.1`. Nie je oficiálnou aplikáciou ZSSK. Zmena predajného webu môže vyžadovať úpravu automatizácie.
+**Nezverejňuj tieto súbory, PIN, prihlasovací odkaz ani logy.**
 
-## Kontroly kódu
+Farebným kruhom vľavo hore zmeníš farbu stránky. Prehliadač si výber zapamätá aj pre prihlasovaciu obrazovku.
 
-Na počítači s Pythonom 3.10 alebo novším:
+## Pre vývojárov
+
+[setup.sh](setup.sh) vytvorí príkaz `zssk` a pri prvej inštalácii zavolá [install.sh](install.sh). Službu spúšťa [start.sh](start.sh). Lokálne rozhranie obsluhuje [mobile.py](mobile.py) cez Flask, nákup riadi [zssk.py](zssk.py) cez Playwright. Šablóny a štýly sú v [templates/](templates/) a [static/](static/).
+
+### Lokálne testy
+
+V koreňovom priečinku projektu použi Linux alebo WSL s Pythonom 3.10+ a podporou `venv`. Projekt používa unixový modul `fcntl`.
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m unittest discover -s tests
-bash -n setup.sh start.sh install.sh
+for script in setup.sh install.sh start.sh; do
+  bash -n "$script" || break
+done
 ```
 
-Tieto kontroly nekupujú lístky a nenahrádzajú test na telefóne.
+[Jednotkové testy](tests/) používajú simulované údaje. Nekontaktujú ZSSK ani nekupujú lístky. Správanie na telefóne overíš cez **Test bez nákupu**.
